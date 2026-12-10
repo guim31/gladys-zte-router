@@ -1,61 +1,154 @@
-# Demo Devices Template
+# ZTE 4G/5G router
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Follow your **ZTE 4G/5G router** from Gladys Assistant: the strength and quality of the mobile
+signal, the operator and the network type, whether mobile data is connected, the data used this
+month and the unread SMS, with scenes on a received SMS. Everything stays on your local network: the
+integration talks to the router through goform, the interface of its web pages, without any cloud.
 
-## What you get
+Developed without the hardware: feedback welcome, on
+[the issues of the project](https://github.com/guim31/gladys-zte-router/issues). This integration is
+not affiliated with ZTE.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Overview
+
+- **Signal**: signal bars (0 to 5), RSRP, RSRQ and SINR of the 4G cell, and of the 5G cell when the
+  router is connected in 5G.
+- **Network**: network type (5G, 5G NSA, 4G+, 4G, 3G, 2G or No service) and operator.
+- **Mobile data**: whether the data connection is up, and the data used this month as the router
+  counts it.
+- **SMS**: the number of unread SMS, and a scene trigger for every SMS received.
+- **SMS sending, disabled by default**: a scene action, once you allow it.
+- **Widget**: the router at a glance.
+
+## Requirements
+
+- A ZTE router or MiFi whose web interface uses goform (`/goform/goform_get_cmd_process`), reachable
+  from Gladys on the local network.
+- The password of its web interface (often printed on the label under the router).
+- Gladys Assistant 5.1 or later.
+
+### Supported models
+
+The 4G/5G routers and MiFi of ZTE and of the operators that sell them under their own name: MC801A
+(HyperBox 5G), MC888, MC889, MF286, MF286R, MF289F (GigaCube, Gigabox), MF279, MF823, MF831, MF920,
+MF971… The three login methods of these firmwares are supported: SHA-256 with a one-time nonce (most
+recent firmwares), plain SHA-256, and Base64 (the oldest pages). The method is read from the router
+before the password is sent. Not supported: the ZXIC firmwares (`/reqproc/proc_get`), the ZTE G5
+Ultra, the firmwares that ask for a user name, and the ZTE fibre (GPON) boxes.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+- **Router address**: the local address of the web interface, for example `192.168.0.1` (or
+  `192.168.32.1`, `192.168.8.1` depending on the operator). Add `:port` if needed, and start with
+  `https://` if the router only answers in HTTPS (its self-signed certificate is accepted).
+- **Password**: the password of the web interface.
+- **Refresh interval**: 15 seconds to 5 minutes (30 seconds by default).
+- **Allow SMS sending**: off by default. On, the "Send an SMS" scene action may send messages from the
+  SIM of the router; your plan may charge them.
+- **Language of the names**: the language of the feature names and of the network type, set when the
+  device is added to Gladys (French by default).
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+Then run **Test the connection**, and add the router from the **Discovery** tab.
 
-## Actions
+## Devices
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+### The router
 
-## Scenes
+One device per router, named after its model (for example "ZTE MC801A"). A feature appears once the
+router has given its value at least once: a 4G router shows no 5G feature.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+| Feature               | Type                | Notes                                     |
+| --------------------- | ------------------- | ----------------------------------------- |
+| Signal bars           | signal, 0 to 5      | as shown by the router                    |
+| 4G RSRP (dBm)         | signal, integer     | received power, -80 is good, -110 is weak |
+| 4G RSRQ (dB)          | signal, integer     | quality, -10 is good, -15 is poor         |
+| 4G SINR (dB)          | signal, integer     | signal over noise, 20 is excellent        |
+| 5G RSRP (dBm)         | signal, integer     | the 5G cell, in 5G only                   |
+| 5G RSRQ (dB)          | signal, integer     | the 5G cell                               |
+| 5G SINR (dB)          | signal, integer     | the 5G cell                               |
+| Network type          | text                | 5G, 5G NSA, 4G+, 4G, 3G, 2G, No service   |
+| Operator              | text                | the network the router uses               |
+| Mobile data connected | binary, 1 connected | the data connection of the router         |
+| Data this month       | size, GB            | received + sent, as the router counts it  |
+| Unread SMS            | counter             | messages of the router not yet read       |
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+The values are read at the chosen interval and only the changes are sent to Gladys. The rounding is
+to the unit: the router itself gives most of these values as integers.
 
-## Dashboard
+## Widgets
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+**ZTE router**: the signal bars, the data this month, the unread SMS, then a status list with the
+mobile data, the network and operator, and the RSRP and SINR. Each block can be hidden in the widget
+settings. The widget works before the device is added to Gladys.
+
+## Scene triggers
+
+- **SMS received**: the router received an SMS. Variables: sender, text, date. Leave the sender filter
+  empty for any number, or type it as the router shows it (often with the country code, `+33…`). The
+  text of the SMS is never written in the logs of the integration. Old messages, present before the
+  integration started, trigger nothing.
+- **Mobile data lost**: the data connection of the router drops. Variable: last network type.
+- **Mobile data restored**: it is back. Variables: network type, outage length (minutes).
+
+For a signal threshold (RSRP below -110 dBm, for example), use the usual device trigger of Gladys on
+the corresponding feature: it already offers thresholds.
+
+## Scene actions
+
+**Send an SMS**: sends an SMS from the SIM of the router, to a phone number (digits, with `+` and the
+country code) with a message of up to 480 characters; scene variables may be used in both. It needs
+**Allow SMS sending** in the configuration, otherwise the action fails in red. Output: `status`, `sent`
+when the router confirmed the sending, `pending` when it took the message without confirming yet.
+
+## Configuration actions
+
+**Test the connection**: logs in to the router now (even after a refused password), reads it, and
+shows its model, firmware, network, signal, mobile data, unread SMS and whether SMS sending is
+allowed.
+
+## Scene examples
+
+- Receive the SMS of your alarm or of your gate opener on Telegram: trigger **SMS received** with the
+  sender of the alarm, action "Send a message" with `{{triggerEvent.data.text}}`.
+- Warned when the 4G link drops: trigger **Mobile data lost**, then a notification.
+- A daily SMS report from a house without Internet box: a scheduled scene with **Send an SMS**.
+
+## Network use
+
+Everything stays local, between Gladys and the router. At each reading, the integration logs in
+(the router gives a one-time nonce), reads every value in one request, reads the list of the last 20
+SMS only when the unread count grows, then logs out: the router keeps a single administrator session,
+and logging out leaves the web interface usable. That is five requests per reading. Nothing is
+written to the router, apart from the SMS you send.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **The router does not answer at this address**: check the address, and that Gladys reaches the
+  router (the router is often a gateway on another subnet than your main network).
+- **No ZTE goform web interface at this address**: another device answers, or a firmware this
+  integration does not support yet (see Supported models).
+- **Password refused by the router**: check the password; the integration then waits one hour before
+  trying again (a few failures lock the login), or tries at once when you save the configuration or
+  run Test the connection.
+- **Too many failed logins**: the router refuses any login for a few minutes; the integration waits
+  ten minutes.
+- **Someone is logged in to the web interface**: these routers allow one administrator at a time.
+  Reading resumes two minutes after you log out of the web interface.
+- More details with `LOG_LEVEL=debug` in the logs of the integration (never the password, the
+  numbers nor the texts of the SMS).
+
+## Limits
+
+- Developed without the hardware, from the published goform answers of these routers and their
+  open-source tools: some firmwares may name a value differently.
+- An SMS read in the web interface before the next reading of the integration triggers nothing.
+- Recent firmwares that encrypt the SMS bodies give the trigger an empty text.
+- The data this month is the counter of the router, reset on the day it chooses.
+- The integration does not mark the SMS as read, and does not delete them.
+
+## Feedback
+
+Questions, models that work or not, missing values: open an issue on
+[github.com/guim31/gladys-zte-router/issues](https://github.com/guim31/gladys-zte-router/issues).
+The protocol knowledge comes from the open-source projects that drive these routers
+(python-zte-mc801a, ZTE-MC-Home-assistant, cpe-dash).

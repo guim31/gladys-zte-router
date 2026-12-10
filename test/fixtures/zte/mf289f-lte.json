@@ -1,0 +1,60 @@
+{
+  "_source": "Shape of the goform answers of a ZTE MF289F (Vodafone GigaCube / Gigabox) as published by open-source tools; values invented, identifiers anonymized.",
+  "login": "sha256-ld",
+  "versions": {
+    "model_name": "MF289F",
+    "hardware_version": "MF289F_VA",
+    "wa_inner_version": "BD_VDFDEMF289FV1.0.0B09",
+    "cr_version": ""
+  },
+  "imei": "868000000000002",
+  "values": {
+    "network_type": "LTE",
+    "network_provider": "Vodafone.de",
+    "network_provider_fullname": "",
+    "spn_name_data": "",
+    "wan_lte_ca": "ca_deactivated",
+    "ppp_status": "ipv4_ipv6_connected",
+    "wan_connect_status": "",
+    "signalbar": "3",
+    "lte_rsrp": "-104",
+    "lte_rsrq": "-13",
+    "lte_snr": "4",
+    "sinr": "",
+    "Z5g_rsrp": "",
+    "Z5g_rsrq": "",
+    "Z5g_SINR": "",
+    "Z5g_snr": "",
+    "monthly_rx_bytes": "",
+    "monthly_tx_bytes": "",
+    "flux_monthly_rx_bytes": "9876543210",
+    "flux_monthly_tx_bytes": "1234567890",
+    "sms_unread_num": "0"
+  },
+  "messages": [
+    {
+      "id": "11",
+      "number": "+33600000003",
+      "content": "0042006F006E006A006F007500720020D83DDC4B002000E9007400E9",
+      "tag": "0",
+      "date": "26,11,30,19,02,44,+4",
+      "draft_group_id": "",
+      "received_all_concat_sms": "1",
+      "concat_sms_total": "0",
+      "concat_sms_received": "0",
+      "sms_class": "4"
+    },
+    {
+      "id": "10",
+      "number": "+33600000004",
+      "content": "0045006E0076006F007900E9002000640065007000750069007300200047006C0061006400790073",
+      "tag": "2",
+      "date": "26,11,29,10,00,00,+4",
+      "draft_group_id": "",
+      "received_all_concat_sms": "1",
+      "concat_sms_total": "0",
+      "concat_sms_received": "0",
+      "sms_class": "4"
+    }
+  ]
+}

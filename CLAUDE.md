@@ -31,16 +31,21 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only (src/app.js registers the handlers)
+src/app.js                        every SDK handler, wired to the hub (also used by the tests)
+src/hub.js                        timer, one short session per reading, states, triggers, SMS sending
+src/devices.js                    the router device: features, names in four languages, ids
+src/zte/client.js                 goform client: login methods, AD, reading, SMS list, SEND_SMS
+src/zte/model.js                  meaning of the goform values (signal, network, data, SMS)
+src/zte/http.js                   the one network function (GET/POST, http or https)
+src/zte/errors.js                 error kinds (unreachable, not ZTE, auth, locked, sessions...)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/texts.js                      status, errors, report, in four languages
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and test/helpers/fakeZte.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +264,34 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Routeurs ZTE (goform)
+
+- **Interface** : `GET /goform/goform_get_cmd_process?isTest=false&cmd=a,b&multi_data=1` lit des valeurs
+  nommées ; une clé inconnue, ou protégée lue sans session, répond `""` (jamais d'erreur) : une valeur
+  vide devient `null`, jamais 0. `POST /goform/goform_set_cmd_process` écrit (`goformId`). On envoie
+  `Referer` et `X-Requested-With` comme ses pages (des firmwares refusent une requête sans Referer).
+- **Connexion**, choisie avant d'envoyer le mot de passe (pas d'essai qui grille un échec) : `cmd=LD`
+  donne un nonce de 64 hex → `SHA256(SHA256(pw) + LD)` en majuscules ; sans LD, `/js/config/config.js`
+  dit `WEB_ATTR_IF_SUPPORT_SHA256: 1` → un SHA-256, sinon Base64. Résultats : 0 ok, 4 « déjà connecté
+  depuis cette adresse » (succès pour la page du routeur), 1/3 mauvais mot de passe, 2 autre
+  administrateur connecté ; verrouillé si `psw_fail_num_str` = 0 ou `login_lock_time` > 0 (clés
+  publiques). Cookie `stok` sur les firmwares récents.
+- **AD** de chaque écriture sauf LOGIN : `h(h(wa_inner_version + cr_version) + RD)`, `h` = SHA-256
+  majuscules sur les firmwares à LD, MD5 minuscules sinon ; `RD` (`cmd=RD`) est à usage unique.
+- **Une seule session d'administration** : le hub se connecte, lit et se déconnecte (`LOGOUT`) à chaque
+  cycle, sinon l'utilisateur ne peut plus ouvrir l'interface web. Résultat 2 → attente de 2 min.
+- **SMS** : `cmd=sms_data_total&page=0&data_per_page=20&mem_store=1&tags=10&order_by=order by id desc`,
+  corps en UTF-16 hexadécimal (4 chiffres par unité, paires de substitution comprises), tags 0 lu,
+  1 non lu, 2 envoyé ; dates `yy,MM,dd,HH,mm,ss,+zone`. Liste lue au démarrage (référence, aucun
+  événement) puis seulement quand `sms_unread_num` augmente. `SEND_SMS` (Number, sms_time
+  `yy;MM;dd;HH;mm;ss;+h`, MessageBody, ID=-1, encode_type UNICODE), puis `sms_cmd_status_info&sms_cmd=4`
+  : 3 envoyé, 2 échec. Ni numéro ni texte dans les logs, même en debug (test).
+- Certains firmwares récents (MC888/MC889) chiffrent les corps de SMS (« RED », AES négocié) : non pris
+  en charge, le déclencheur part avec un texte vide. Les firmwares ZXIC (`/reqproc/proc_get`), le G5
+  Ultra (ubus) et les firmwares à nom d'utilisateur (`LOGIN_MULTI_USER`) ne sont pas pris en charge.
+- Pas d'unité dBm dans le front : `signal/integer` sans unité, l'unité dans le nom (« RSRP 4G (dBm) »).
+- Identité : l'IMEI (`cmd=imei`, protégé), sinon `host-<adresse>` ; relue au démarrage et après chaque
+  panne (un autre routeur peut prendre l'adresse).
+- Références du protocole (lues, pas de code copié) : nicjac/python-zte-mc801a,
+  Kajkac/ZTE-MC-Home-assistant-repo (GPL-3), cky008/cpe-dash (driver goform très documenté).

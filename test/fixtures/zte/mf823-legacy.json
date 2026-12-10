@@ -1,0 +1,35 @@
+{
+  "_source": "Shape of the goform answers of an old ZTE MF823/MF920 stick or MiFi (Base64 login, no LD nonce), as in the MF935 sample of mf935-telemetry; values invented.",
+  "login": "base64",
+  "versions": {
+    "model_name": "",
+    "hardware_version": "",
+    "wa_inner_version": "MF823_BD_FR_V1.0.0B05",
+    "cr_version": "MF823_V1.0.0B05"
+  },
+  "imei": "",
+  "values": {
+    "network_type": "LTE",
+    "network_provider": "",
+    "network_provider_fullname": "",
+    "spn_name_data": "0046007200650065",
+    "wan_lte_ca": "",
+    "ppp_status": "ppp_disconnected",
+    "wan_connect_status": "",
+    "signalbar": "3",
+    "lte_rsrp": "-106",
+    "lte_rsrq": "",
+    "lte_snr": "",
+    "sinr": "",
+    "Z5g_rsrp": "",
+    "Z5g_rsrq": "",
+    "Z5g_SINR": "",
+    "Z5g_snr": "",
+    "monthly_rx_bytes": "24835509607",
+    "monthly_tx_bytes": "2210054890",
+    "flux_monthly_rx_bytes": "",
+    "flux_monthly_tx_bytes": "",
+    "sms_unread_num": "9"
+  },
+  "messages": []
+}
