@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Added
 
 - First version of the ZTE 4G/5G router integration, on the local goform web
@@ -26,4 +28,5 @@ the notes of the version's GitHub Release.
 - "Test the connection" action, documentation in English, French, German and
   Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-zte-router/commits/main
+[Unreleased]: https://github.com/guim31/gladys-zte-router/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-zte-router/releases/tag/v1.0.0
