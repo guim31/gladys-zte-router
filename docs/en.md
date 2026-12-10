@@ -87,7 +87,7 @@ settings. The widget works before the device is added to Gladys.
   empty for any number, or type it as the router shows it (often with the country code, `+33…`). The
   text of the SMS is never written in the logs of the integration. Old messages, present before the
   integration started, trigger nothing.
-- **Mobile data lost**: the data connection of the router drops. Variable: last network type.
+- **Mobile data lost**: the data connection of the router drops. Variable: last network type. A router that is off or unreachable fires nothing: the integration status and the device show it as unreachable.
 - **Mobile data restored**: it is back. Variables: network type, outage length (minutes).
 
 For a signal threshold (RSRP below -110 dBm, for example), use the usual device trigger of Gladys on
@@ -96,7 +96,7 @@ the corresponding feature: it already offers thresholds.
 ## Scene actions
 
 **Send an SMS**: sends an SMS from the SIM of the router, to a phone number (digits, with `+` and the
-country code) with a message of up to 480 characters; scene variables may be used in both. It needs
+country code) with a message of up to 335 characters (sent in GSM 7-bit when every character allows it, which costs fewer parts); scene variables may be used in both. It needs
 **Allow SMS sending** in the configuration, otherwise the action fails in red. Output: `status`, `sent`
 when the router confirmed the sending, `pending` when it took the message without confirming yet.
 
@@ -117,7 +117,7 @@ allowed.
 
 Everything stays local, between Gladys and the router. At each reading, the integration logs in
 (the router gives a one-time nonce), reads every value in one request, reads the list of the last 20
-SMS only when the unread count grows, then logs out: the router keeps a single administrator session,
+SMS when the unread count changes and every 5 minutes, then logs out: the router keeps a single administrator session,
 and logging out leaves the web interface usable. That is five requests per reading. Nothing is
 written to the router, apart from the SMS you send.
 
@@ -133,7 +133,7 @@ written to the router, apart from the SMS you send.
 - **Too many failed logins**: the router refuses any login for a few minutes; the integration waits
   ten minutes.
 - **Someone is logged in to the web interface**: these routers allow one administrator at a time.
-  Reading resumes two minutes after you log out of the web interface.
+  Reading resumes two minutes after you log out of the web interface. The same message appears when the router says a session is already open from the address of Gladys: the integration then stands aside rather than log that session out.
 - More details with `LOG_LEVEL=debug` in the logs of the integration (never the password, the
   numbers nor the texts of the SMS).
 
@@ -142,7 +142,7 @@ written to the router, apart from the SMS you send.
 - Developed without the hardware, from the published goform answers of these routers and their
   open-source tools: some firmwares may name a value differently.
 - An SMS read in the web interface before the next reading of the integration triggers nothing.
-- Recent firmwares that encrypt the SMS bodies give the trigger an empty text.
+- Recent firmwares that encrypt the SMS bodies give the trigger an empty text, and the SMS sending is refused on them.
 - The data this month is the counter of the router, reset on the day it chooses.
 - The integration does not mark the SMS as read, and does not delete them.
 

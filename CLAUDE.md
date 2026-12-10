@@ -273,22 +273,20 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
   `Referer` et `X-Requested-With` comme ses pages (des firmwares refusent une requête sans Referer).
 - **Connexion**, choisie avant d'envoyer le mot de passe (pas d'essai qui grille un échec) : `cmd=LD`
   donne un nonce de 64 hex → `SHA256(SHA256(pw) + LD)` en majuscules ; sans LD, `/js/config/config.js`
-  dit `WEB_ATTR_IF_SUPPORT_SHA256: 1` → un SHA-256, sinon Base64. Résultats : 0 ok, 4 « déjà connecté
-  depuis cette adresse » (succès pour la page du routeur), 1/3 mauvais mot de passe, 2 autre
+  dit `WEB_ATTR_IF_SUPPORT_SHA256: 1` → un SHA-256, sinon Base64. Résultats : 0 ok, 4 « déjà connecté depuis cette adresse » (session d'un navigateur derrière la même adresse, Docker sortant par celle de l'hôte : on s'efface comme pour 2, sans LOGOUT), 1/3 mauvais mot de passe, 2 autre
   administrateur connecté ; verrouillé si `psw_fail_num_str` = 0 ou `login_lock_time` > 0 (clés
   publiques). Cookie `stok` sur les firmwares récents.
 - **AD** de chaque écriture sauf LOGIN : `h(h(wa_inner_version + cr_version) + RD)`, `h` = SHA-256
   majuscules sur les firmwares à LD, MD5 minuscules sinon ; `RD` (`cmd=RD`) est à usage unique.
 - **Une seule session d'administration** : le hub se connecte, lit et se déconnecte (`LOGOUT`) à chaque
-  cycle, sinon l'utilisateur ne peut plus ouvrir l'interface web. Résultat 2 → attente de 2 min.
+  cycle, sinon l'utilisateur ne peut plus ouvrir l'interface web. Résultat 2 → attente de 2 min. Les attentes après mot de passe refusé ou verrouillage valent aussi pour `send_sms` (chaque essai compte dans le verrou).
 - **SMS** : `cmd=sms_data_total&page=0&data_per_page=20&mem_store=1&tags=10&order_by=order by id desc`,
   corps en UTF-16 hexadécimal (4 chiffres par unité, paires de substitution comprises), tags 0 lu,
   1 non lu, 2 envoyé ; dates `yy,MM,dd,HH,mm,ss,+zone`. Liste lue au démarrage (référence, aucun
-  événement) puis seulement quand `sms_unread_num` augmente. `SEND_SMS` (Number, sms_time
-  `yy;MM;dd;HH;mm;ss;+h`, MessageBody, ID=-1, encode_type UNICODE), puis `sms_cmd_status_info&sms_cmd=4`
+  événement) puis quand le nombre de non lus change (`sms_unread_num`, sinon `sms_dev_unread_num`) et au moins toutes les 5 min ; ce sont les id qui décident du neuf. Texte coupé à 1000 caractères (limite du cœur pour une chaîne d'événement). `SEND_SMS` (Number, sms_time
+  `yy;MM;dd;HH;mm;ss;+h`, MessageBody, ID=-1, encode_type GSM7_default si tout le texte est dans l'alphabet GSM, sinon UNICODE ; 335 caractères au plus), puis `sms_cmd_status_info&sms_cmd=4`
   : 3 envoyé, 2 échec. Ni numéro ni texte dans les logs, même en debug (test).
-- Certains firmwares récents (MC888/MC889) chiffrent les corps de SMS (« RED », AES négocié) : non pris
-  en charge, le déclencheur part avec un texte vide. Les firmwares ZXIC (`/reqproc/proc_get`), le G5
+- Certains firmwares récents (MC888/MC889) chiffrent les corps de SMS (« RED », AES négocié) : non pris en charge, le déclencheur part avec un texte vide et l'envoi est refusé dès qu'une liste en a montré. Les firmwares ZXIC (`/reqproc/proc_get`), le G5
   Ultra (ubus) et les firmwares à nom d'utilisateur (`LOGIN_MULTI_USER`) ne sont pas pris en charge.
 - Pas d'unité dBm dans le front : `signal/integer` sans unité, l'unité dans le nom (« RSRP 4G (dBm) »).
 - Identité : l'IMEI (`cmd=imei`, protégé), sinon `host-<adresse>` ; relue au démarrage et après chaque

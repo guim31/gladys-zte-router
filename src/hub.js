@@ -48,6 +48,9 @@ export const HUB_TIMINGS = {
   lockedRetryMs: 10 * 60_000,
   // Someone is logged in to the web interface: tried again this late.
   sessionsRetryMs: 2 * 60_000,
+  // The SMS list is read at least this often: a firmware without unread
+  // count, or a message read in the web interface while another arrived.
+  smsListMs: 5 * 60_000,
   // An unchanged value is published again this often, so Gladys never shows
   // it as "no recent value".
   heartbeatMs: 6 * 60 * 60_000,
@@ -56,7 +59,10 @@ export const HUB_TIMINGS = {
 // Messages listed per check, and scene events fired per reading at most.
 const SMS_PAGE = 20;
 const MAX_SMS_EVENTS = 10;
-export const MAX_SMS_LENGTH = 480;
+// Five parts of UCS-2 text, the cap of several ZTE pages.
+export const MAX_SMS_LENGTH = 335;
+// The core refuses a scene-event string longer than this.
+const MAX_EVENT_TEXT = 1000;
 
 const sessionSignature = (config) =>
   JSON.stringify([config.host, config.port, config.secure, config.password]);
@@ -111,6 +117,9 @@ export class ZteHub {
     /** Highest SMS id seen: null until the first listing (no event for old messages). */
     this.smsBaseline = null;
     this.lastUnread = null;
+    this.smsListedAt = 0;
+    /** A listing returned bodies that are not UTF-16 text (an encrypting firmware). */
+    this.smsEncrypted = false;
     this.retryAfter = 0;
   }
 
@@ -253,10 +262,11 @@ export class ZteHub {
         const reading = parseReading(values);
         // The identity is read at the start and after each outage (another
         // router may stand at the same address).
+        // A failed request leaves the identity as it is (undefined).
         const imei =
           this.router && this.snapshot.reachable
             ? undefined
-            : await client.readImei().catch(() => null);
+            : await client.readImei().catch(() => undefined);
         const messages = this.needsListing(reading)
           ? await client.readMessages(SMS_PAGE).catch((err) => {
               this.problem('sms-list', `SMS list not readable: ${err.message}`);
@@ -275,15 +285,16 @@ export class ZteHub {
     await this.applyReading(result);
   }
 
-  /** The SMS list is read once at the start, then when the unread count grows. */
+  /**
+   * The SMS list is read at the start, when the unread count changes, and at
+   * least every few minutes (ids, not the count, decide what is new).
+   */
   needsListing(reading) {
-    if (reading.unreadSms === null) {
-      return false;
-    }
-    if (this.smsBaseline === null) {
-      return true;
-    }
-    return this.lastUnread !== null && reading.unreadSms > this.lastUnread;
+    return (
+      this.smsBaseline === null ||
+      reading.unreadSms !== this.lastUnread ||
+      this.now() - this.smsListedAt >= this.timings.smsListMs
+    );
   }
 
   label() {
@@ -324,7 +335,13 @@ export class ZteHub {
     if (this.router && imei === undefined) {
       return;
     }
-    const id = imei ?? `host-${slugify(this.config.host)}`;
+    // An IMEI id is never replaced by an address id (a firmware hiding it
+    // for one reading must not create a second device).
+    const id =
+      imei ??
+      (this.router && !this.router.id.startsWith('host-')
+        ? this.router.id
+        : `host-${slugify(this.config.host)}`);
     const same = this.router?.id === id;
     if (this.router && !same) {
       // Another router at the same address: start over.
@@ -355,6 +372,10 @@ export class ZteHub {
       logger.info(`${this.label()}: connected (firmware ${this.router.firmware ?? '?'})`);
     }
     const before = this.snapshot.reading;
+    // A transitional state (ppp_connecting…) keeps the last known connection.
+    if (reading.connected === null && before) {
+      reading.connected = before.connected;
+    }
     this.snapshot = { reachable: true, error: null, reading };
     this.retryAfter = 0;
 
@@ -384,9 +405,7 @@ export class ZteHub {
 
     await this.applyConnection(before, reading, now);
     await this.applyMessages(result.messages);
-    if (reading.unreadSms !== null) {
-      this.lastUnread = reading.unreadSms;
-    }
+    this.lastUnread = reading.unreadSms;
 
     await this.publishDevices();
     await this.publishStates();
@@ -429,7 +448,11 @@ export class ZteHub {
       return;
     }
     this.resolved('sms-list');
+    this.smsListedAt = this.now();
     const messages = parseMessages(list);
+    if (messages.some((message) => message.text === null)) {
+      this.smsEncrypted = true;
+    }
     const highest = messages.reduce((max, message) => Math.max(max, message.id), 0);
     if (this.smsBaseline === null) {
       // The first listing: what is already there is no news.
@@ -446,7 +469,7 @@ export class ZteHub {
       logger.debug(`SMS received (id ${message.id})`);
       await this.fire(TRIGGERS.SMS, {
         sender: message.sender,
-        text: message.text ?? '',
+        text: (message.text ?? '').slice(0, MAX_EVENT_TEXT),
         date: message.date,
       });
     }
@@ -661,6 +684,18 @@ export class ZteHub {
     if (message.length > MAX_SMS_LENGTH) {
       throw new ActionFailure(SMS_TEXT.tooLong);
     }
+    if (this.smsEncrypted) {
+      throw new ActionFailure(SMS_TEXT.encrypted);
+    }
+    // The waits after a refused password or a lock hold for the sending too:
+    // each login try counts in the router's lock.
+    const waiting = this.snapshot.error?.kind;
+    if (
+      [ERROR_KINDS.AUTH, ERROR_KINDS.LOCKED, ERROR_KINDS.SESSIONS].includes(waiting) &&
+      this.now() < this.retryAfter
+    ) {
+      throw new ActionFailure(errorMessage(waiting));
+    }
     try {
       const client = this.clientFor();
       const status = await this.exclusive(() =>
@@ -671,6 +706,12 @@ export class ZteHub {
       return status;
     } catch (err) {
       logger.warn(`SMS sending failed: ${err.message}`);
+      if (
+        err instanceof ZteError &&
+        [ERROR_KINDS.AUTH, ERROR_KINDS.LOCKED, ERROR_KINDS.SESSIONS].includes(err.kind)
+      ) {
+        await this.applyFailure(err);
+      }
       throw new ActionFailure(
         errorMessage(err instanceof ZteError ? err.kind : ERROR_KINDS.PROTOCOL),
       );

@@ -129,6 +129,10 @@ export function connectedOf(values) {
     if (!raw) {
       continue;
     }
+    // A transitional state says nothing yet: the previous value stands.
+    if (/connecting$/.test(raw)) {
+      return null;
+    }
     // ppp_connected, ipv6_connected, ipv4_ipv6_connected, pdp_connected…
     return /connected$/.test(raw) && !/disconnected$/.test(raw);
   }
@@ -180,7 +184,8 @@ export function parseReading(values) {
       sinr: signal('Z5g_SINR', 'sinr') ?? signal('Z5g_snr', 'sinr'),
     },
     monthlyBytes: monthlyBytesOf(values),
-    unreadSms: within(values.sms_unread_num, 0, 100_000),
+    unreadSms:
+      within(values.sms_unread_num, 0, 100_000) ?? within(values.sms_dev_unread_num, 0, 100_000),
   };
 }
 

@@ -88,7 +88,7 @@ ajustes del widget. El widget funciona antes de añadir el dispositivo a Gladys.
   filtro de remitente para cualquier número, o escríbalo como lo muestra el router (a menudo con el
   prefijo del país, `+34…`). El texto del SMS nunca se escribe en los registros de la integración. Los
   mensajes antiguos, presentes antes del arranque de la integración, no disparan nada.
-- **Datos móviles perdidos**: la conexión de datos del router se cae. Variable: último tipo de red.
+- **Datos móviles perdidos**: la conexión de datos del router se cae. Variable: último tipo de red. Un router apagado o inaccesible no dispara nada: el estado de la integración y el dispositivo lo muestran inaccesible.
 - **Datos móviles restablecidos**: vuelve. Variables: tipo de red, duración del corte (minutos).
 
 Para un umbral de señal (RSRP por debajo de -110 dBm, por ejemplo), use el disparador de dispositivo
@@ -97,7 +97,7 @@ habitual de Gladys sobre la función correspondiente: ya ofrece umbrales.
 ## Acciones de escena
 
 **Enviar un SMS**: envía un SMS desde la SIM del router a un número de teléfono (cifras, con `+` y el
-prefijo del país) con un mensaje de 480 caracteres como máximo; se pueden usar variables de escena en
+prefijo del país) con un mensaje de 335 caracteres como máximo (enviado en GSM de 7 bits cuando todos los caracteres lo permiten, lo que cuesta menos partes); se pueden usar variables de escena en
 ambos. Requiere **Permitir el envío de SMS** en la configuración; si no, la acción falla en rojo.
 Salida: `status`, `sent` cuando el router ha confirmado el envío, `pending` cuando ha aceptado el
 mensaje sin confirmarlo aún.
@@ -121,7 +121,7 @@ leídos y si el envío de SMS está permitido.
 
 Todo se queda en local, entre Gladys y el router. En cada lectura, la integración inicia sesión (el
 router da un nonce de un solo uso), lee todos los valores en una petición, lee la lista de los 20
-últimos SMS solo cuando aumenta el número de no leídos, y cierra la sesión: el router solo admite una
+últimos SMS cuando cambia el número de no leídos y cada 5 minutos, y cierra la sesión: el router solo admite una
 sesión de administración, y cerrarla deja la interfaz web utilizable. Son cinco peticiones por lectura.
 No se escribe nada en el router, aparte de los SMS que usted envía.
 
@@ -137,7 +137,7 @@ No se escribe nada en el router, aparte de los SMS que usted envía.
 - **Demasiados inicios de sesión fallidos**: el router rechaza cualquier inicio de sesión unos
   minutos; la integración espera diez minutos.
 - **Alguien ha iniciado sesión en la interfaz web**: estos routers solo admiten un administrador a la
-  vez. La lectura se reanuda dos minutos después de que usted cierre la sesión de la interfaz web.
+  vez. La lectura se reanuda dos minutos después de que usted cierre la sesión de la interfaz web. El mismo mensaje aparece cuando el router dice que ya hay una sesión abierta desde la dirección de Gladys: la integración se aparta entonces en lugar de cerrar esa sesión.
 - Más detalles con `LOG_LEVEL=debug` en los registros de la integración (nunca la contraseña, ni los
   números ni los textos de los SMS).
 
@@ -146,7 +146,7 @@ No se escribe nada en el router, aparte de los SMS que usted envía.
 - Desarrollada sin el equipo, a partir de las respuestas goform publicadas de estos routers y de sus
   herramientas de código abierto: algunos firmwares pueden llamar un valor de otra manera.
 - Un SMS leído en la interfaz web antes de la siguiente lectura de la integración no dispara nada.
-- Los firmwares recientes que cifran el contenido de los SMS dan un texto vacío al disparador.
+- Los firmwares recientes que cifran el contenido de los SMS dan un texto vacío al disparador, y el envío de SMS se rechaza en ellos.
 - Los datos del mes son el contador del router, puesto a cero el día que él elige.
 - La integración no marca los SMS como leídos ni los borra.
 

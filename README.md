@@ -54,7 +54,7 @@ documentation is in [docs/en.md](docs/en.md) (also in [French](docs/fr.md),
 
 At the chosen interval (30 seconds by default), the container logs in to the
 web interface of the router, reads every value in one goform request, reads
-the last 20 SMS only when the unread count grows, and logs out: these routers
+the last 20 SMS when the unread count changes and every 5 minutes, and logs out: these routers
 keep a single administrator session, and logging out leaves their web
 interface usable. The login method is read from the router before the
 password is sent, so no failed login is wasted. The device is published with

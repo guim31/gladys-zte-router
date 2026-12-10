@@ -48,7 +48,8 @@ test('the data connection', () => {
   assert.equal(connectedOf({ ppp_status: 'ppp_connected' }), true);
   assert.equal(connectedOf({ ppp_status: 'ipv4_ipv6_connected' }), true);
   assert.equal(connectedOf({ ppp_status: 'ppp_disconnected' }), false);
-  assert.equal(connectedOf({ ppp_status: 'ppp_connecting' }), false);
+  assert.equal(connectedOf({ ppp_status: 'ppp_connecting' }), null, 'transitional');
+  assert.equal(connectedOf({ ppp_status: 'ppp_disconnecting' }), null);
   assert.equal(connectedOf({ ppp_status: '', wan_connect_status: 'pdp_connected' }), true);
   assert.equal(connectedOf({}), null);
 });

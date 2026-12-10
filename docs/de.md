@@ -89,7 +89,7 @@ Widgets ausblenden. Das Widget funktioniert schon, bevor das Gerät zu Gladys hi
   Absenderfilter leer für jede Nummer, oder gib ihn so ein, wie der Router ihn anzeigt (oft mit
   Ländervorwahl, `+49…`). Der Text der SMS wird nie in die Protokolle der Integration geschrieben. Alte
   Nachrichten, die vor dem Start der Integration da waren, lösen nichts aus.
-- **Mobile Daten verloren**: Die Datenverbindung des Routers bricht ab. Variable: letzter Netztyp.
+- **Mobile Daten verloren**: Die Datenverbindung des Routers bricht ab. Variable: letzter Netztyp. Ein ausgeschalteter oder nicht erreichbarer Router löst nichts aus: Status der Integration und Gerät zeigen ihn als nicht erreichbar.
 - **Mobile Daten wieder da**: Die Verbindung ist zurück. Variablen: Netztyp, Dauer des Ausfalls (Minuten).
 
 Für eine Signalschwelle (RSRP unter -110 dBm zum Beispiel) nimm den üblichen Geräteauslöser von
@@ -98,7 +98,7 @@ Gladys auf der passenden Funktion: Er bietet schon Schwellen.
 ## Szenenaktionen
 
 **SMS senden**: sendet eine SMS von der SIM des Routers an eine Telefonnummer (Ziffern, mit `+` und
-Ländervorwahl), mit einer Nachricht von höchstens 480 Zeichen; Szenenvariablen sind in beiden möglich.
+Ländervorwahl), mit einer Nachricht von höchstens 335 Zeichen (in GSM-7-Bit gesendet, wenn alle Zeichen es erlauben, was weniger Teile kostet); Szenenvariablen sind in beiden möglich.
 Braucht **SMS-Versand erlauben** in der Konfiguration, sonst schlägt die Aktion rot fehl. Ausgabe:
 `status`, `sent`, wenn der Router den Versand bestätigt hat, `pending`, wenn er die Nachricht
 angenommen, aber noch nicht bestätigt hat.
@@ -122,7 +122,7 @@ erlaubt ist.
 
 Alles bleibt lokal, zwischen Gladys und dem Router. Bei jeder Abfrage meldet sich die Integration an
 (der Router liefert eine Einmal-Nonce), liest alle Werte in einer Anfrage, liest die Liste der letzten
-20 SMS nur, wenn die Zahl der ungelesenen steigt, und meldet sich wieder ab: Der Router erlaubt nur eine
+20 SMS, wenn sich die Zahl der ungelesenen ändert, und alle 5 Minuten, und meldet sich wieder ab: Der Router erlaubt nur eine
 Administratorsitzung, und die Abmeldung lässt die Weboberfläche nutzbar. Das sind fünf Anfragen pro
 Abfrage. Nichts wird in den Router geschrieben, außer den SMS, die du sendest.
 
@@ -138,7 +138,7 @@ Abfrage. Nichts wird in den Router geschrieben, außer den SMS, die du sendest.
 - **Zu viele fehlgeschlagene Anmeldungen**: Der Router lehnt einige Minuten jede Anmeldung ab; die
   Integration wartet zehn Minuten.
 - **Jemand ist an der Weboberfläche angemeldet**: Diese Router erlauben nur einen Administrator
-  gleichzeitig. Das Lesen geht zwei Minuten nach deiner Abmeldung von der Weboberfläche weiter.
+  gleichzeitig. Das Lesen geht zwei Minuten nach deiner Abmeldung von der Weboberfläche weiter. Dieselbe Meldung erscheint, wenn der Router sagt, dass von der Adresse von Gladys schon eine Sitzung offen ist: Die Integration hält sich dann zurück, statt diese Sitzung zu beenden.
 - Mehr Details mit `LOG_LEVEL=debug` in den Protokollen der Integration (nie das Passwort, die
   Nummern oder die Texte der SMS).
 
@@ -148,7 +148,7 @@ Abfrage. Nichts wird in den Router geschrieben, außer den SMS, die du sendest.
   Open-Source-Werkzeugen: Manche Firmwares benennen einen Wert vielleicht anders.
 - Eine SMS, die vor der nächsten Abfrage der Integration in der Weboberfläche gelesen wird, löst nichts
   aus.
-- Neuere Firmwares, die den Inhalt der SMS verschlüsseln, geben dem Auslöser einen leeren Text.
+- Neuere Firmwares, die den Inhalt der SMS verschlüsseln, geben dem Auslöser einen leeren Text, und der SMS-Versand wird darauf abgelehnt.
 - Die Daten des Monats sind der Zähler des Routers, zurückgesetzt an dem Tag, den er wählt.
 - Die Integration markiert die SMS nicht als gelesen und löscht sie nicht.
 

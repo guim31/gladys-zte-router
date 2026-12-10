@@ -89,8 +89,7 @@ dans les réglages du widget. Le widget fonctionne avant même l'ajout de l'appa
   d'expéditeur vide pour tout numéro, ou saisissez-le comme le routeur l'affiche (souvent avec
   l'indicatif du pays, `+33…`). Le texte du SMS n'est jamais écrit dans les logs de l'intégration.
   Les anciens messages, présents avant le démarrage de l'intégration, ne déclenchent rien.
-- **Données mobiles perdues** : la connexion de données du routeur tombe. Variable : dernier type de
-  réseau.
+- **Données mobiles perdues** : la connexion de données du routeur tombe. Variable : dernier type de réseau. Un routeur éteint ou injoignable ne déclenche rien : le statut de l'intégration et l'appareil le montrent injoignable.
 - **Données mobiles rétablies** : elle revient. Variables : type de réseau, durée de la coupure
   (minutes).
 
@@ -100,7 +99,7 @@ de Gladys sur la fonctionnalité correspondante : il propose déjà des seuils.
 ## Actions de scène
 
 **Envoyer un SMS** : envoie un SMS depuis la SIM du routeur, vers un numéro de téléphone (chiffres,
-avec `+` et l'indicatif du pays) avec un message de 480 caractères au plus ; les variables de scène
+avec `+` et l'indicatif du pays) avec un message de 335 caractères au plus (envoyé en GSM 7 bits quand tous les caractères le permettent, ce qui coûte moins de parties) ; les variables de scène
 sont utilisables dans les deux. Nécessite **Autoriser l'envoi de SMS** dans la configuration, sinon
 l'action échoue en rouge. Sortie : `status`, `sent` quand le routeur a confirmé l'envoi, `pending`
 quand il a pris le message sans confirmer encore.
@@ -124,7 +123,7 @@ si l'envoi de SMS est autorisé.
 
 Tout reste local, entre Gladys et le routeur. À chaque lecture, l'intégration se connecte (le routeur
 donne un nonce à usage unique), lit toutes les valeurs en une requête, lit la liste des 20 derniers SMS
-seulement quand le nombre de non lus augmente, puis se déconnecte : le routeur n'accepte qu'une session
+quand le nombre de non lus change et toutes les 5 minutes, puis se déconnecte : le routeur n'accepte qu'une session
 d'administration, et la déconnexion laisse l'interface web utilisable. Cela fait cinq requêtes par
 lecture. Rien n'est écrit dans le routeur, à part les SMS que vous envoyez.
 
@@ -140,7 +139,7 @@ lecture. Rien n'est écrit dans le routeur, à part les SMS que vous envoyez.
 - **Trop de connexions échouées** : le routeur refuse toute connexion quelques minutes ; l'intégration
   attend dix minutes.
 - **Quelqu'un est connecté à l'interface web** : ces routeurs n'acceptent qu'un administrateur à la
-  fois. La lecture reprend deux minutes après votre déconnexion de l'interface web.
+  fois. La lecture reprend deux minutes après votre déconnexion de l'interface web. Le même message apparaît quand le routeur dit qu'une session est déjà ouverte depuis l'adresse de Gladys : l'intégration s'efface alors plutôt que de fermer cette session.
 - Plus de détails avec `LOG_LEVEL=debug` dans les logs de l'intégration (jamais le mot de passe, ni
   les numéros ni les textes des SMS).
 
@@ -149,7 +148,7 @@ lecture. Rien n'est écrit dans le routeur, à part les SMS que vous envoyez.
 - Développée sans le matériel, à partir des réponses goform publiées de ces routeurs et de leurs outils
   open source : certains firmwares peuvent nommer une valeur autrement.
 - Un SMS lu dans l'interface web avant la lecture suivante de l'intégration ne déclenche rien.
-- Les firmwares récents qui chiffrent le contenu des SMS donnent un texte vide au déclencheur.
+- Les firmwares récents qui chiffrent le contenu des SMS donnent un texte vide au déclencheur, et l'envoi de SMS y est refusé.
 - Les données du mois sont le compteur du routeur, remis à zéro le jour qu'il choisit.
 - L'intégration ne marque pas les SMS comme lus, et ne les supprime pas.
 

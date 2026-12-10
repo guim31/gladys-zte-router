@@ -21,9 +21,9 @@
 //
 // The router keeps one administrator session: the hub logs in, reads and logs
 // out at each cycle (session()), so the web interface stays usable.
-// Login results: 0 ok, 4 "already logged in from this address" (a success for
-// the router's own page), 1 or 3 wrong password, 2 another administrator
-// logged in, or locked when psw_fail_num_str reaches 0 / login_lock_time > 0.
+// Login results: 0 ok, 4 "already logged in from this address" (someone's
+// browser owns that session: stand aside, never log it out), 1 or 3 wrong
+// password, 2 another administrator logged in, or locked when psw_fail_num_str reaches 0 / login_lock_time > 0.
 // -----------------------------------------------------------------------------
 
 import { createHash } from 'node:crypto';
@@ -69,10 +69,20 @@ export const READING_KEYS = [
   'flux_monthly_rx_bytes',
   'flux_monthly_tx_bytes',
   'sms_unread_num',
+  'sms_dev_unread_num',
 ];
 
 // Status slot of SEND_SMS in cmd=sms_cmd_status_info: 3 sent, 2 failed.
 const SMS_CMD_SEND = '4';
+
+// The GSM 03.38 basic alphabet and its extension table: a message made only
+// of these goes out as GSM7_default (160 characters per part, not 70).
+const GSM7 = new Set(
+  '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~]|€',
+);
+
+/** True when every character of the message is in the GSM 7-bit alphabet. */
+export const isGsm7 = (text) => [...text].every((char) => GSM7.has(char));
 
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex').toUpperCase();
 export const md5 = (value) => createHash('md5').update(value).digest('hex');
@@ -253,8 +263,14 @@ export class ZteClient {
       { signed: false },
     );
     const result = textOf(String(answer.result ?? ''));
-    if (result === '0' || result === '4') {
+    if (result === '0') {
       return method;
+    }
+    if (result === '4') {
+      // "Already logged in from this address": a browser behind the same
+      // address (Docker goes out through the host's address) owns this
+      // session. Working in it and logging out would log that person out.
+      throw new ZteError(ERROR_KINDS.SESSIONS, 'login answered 4: a session is already open');
     }
     throw await this.refusal(result);
   }
@@ -344,7 +360,7 @@ export class ZteClient {
       ['sms_time', smsTime(now)],
       ['MessageBody', encodeUcs2Hex(message)],
       ['ID', '-1'],
-      ['encode_type', 'UNICODE'],
+      ['encode_type', isGsm7(message) ? 'GSM7_default' : 'UNICODE'],
     ]);
     const result = textOf(String(answer.result ?? ''));
     if (result !== 'success' && result !== '0') {

@@ -164,10 +164,16 @@ export const SMS_TEXT = {
     es: 'El mensaje está vacío.',
   },
   tooLong: {
-    en: 'The message is too long (480 characters at most).',
-    fr: 'Le message est trop long (480 caractères au plus).',
-    de: 'Die Nachricht ist zu lang (höchstens 480 Zeichen).',
-    es: 'El mensaje es demasiado largo (480 caracteres como máximo).',
+    en: 'The message is too long (335 characters at most).',
+    fr: 'Le message est trop long (335 caractères au plus).',
+    de: 'Die Nachricht ist zu lang (höchstens 335 Zeichen).',
+    es: 'El mensaje es demasiado largo (335 caracteres como máximo).',
+  },
+  encrypted: {
+    en: 'This firmware encrypts its SMS: sending is not supported on it.',
+    fr: "Ce firmware chiffre ses SMS : l'envoi n'y est pas pris en charge.",
+    de: 'Diese Firmware verschlüsselt ihre SMS: Der Versand wird darauf nicht unterstützt.',
+    es: 'Este firmware cifra sus SMS: el envío no es compatible con él.',
   },
 };
 

@@ -243,3 +243,99 @@ test('another router at the same address, after an outage, is a new device', asy
     w.gladys.externalIds('router', '868000000000002').device,
   );
 });
+
+test('a failed IMEI request after an outage keeps the identity', async (t) => {
+  const w = await world(t);
+  const id = ids(w.gladys).device;
+  w.router.goOffline();
+  await later(w, 1);
+  w.router.goOnline();
+  const get = w.router.get.bind(w.router);
+  w.router.get = (cmd, ...rest) => {
+    if (cmd === 'imei') {
+      throw Object.assign(new Error('reset'), { code: 'ECONNRESET' });
+    }
+    return get(cmd, ...rest);
+  };
+  await later(w, 1);
+  assert.equal(w.hub.snapshot.reachable, true);
+  assert.equal(w.hub.router.id, '868000000000001');
+  assert.deepEqual(
+    w.fake.discoveredDevices.map((d) => d.external_id),
+    [id],
+  );
+  // An empty IMEI answer does not replace the IMEI id either.
+  w.router.get = get;
+  w.router.imei = '';
+  w.router.goOffline();
+  await later(w, 1);
+  w.router.goOnline();
+  await later(w, 1);
+  assert.equal(w.hub.router.id, '868000000000001');
+});
+
+test('send_sms keeps the wait after a refused password (no lock)', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_sms: true, password: 'wrong' }) });
+  for (let i = 0; i < 5; i += 1) {
+    const ack = await w.fake.sceneAction('send_sms', { number: '+33600000001', message: 'x' });
+    assert.equal(ack.success, false);
+    assert.equal(ack.error.fr, 'Mot de passe refusé par le routeur.');
+  }
+  assert.equal(w.router.logins.failed, 1, 'only the first reading tried');
+});
+
+test('a refused password met by send_sms starts the same wait', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_sms: true }) });
+  w.router.password = 'changed';
+  await w.fake.sceneAction('send_sms', { number: '+33600000001', message: 'x' });
+  await w.fake.sceneAction('send_sms', { number: '+33600000001', message: 'x' });
+  await later(w, 5);
+  assert.equal(w.router.logins.failed, 1);
+  assert.equal(w.fake.connectionStatus.connected, false);
+});
+
+test('a long SMS fires with its text cut to what the core accepts', async (t) => {
+  const w = await world(t);
+  w.router.receive('+33600000009', 'a'.repeat(1200));
+  await later(w, 1);
+  assert.equal(events(w, TRIGGERS.SMS)[0].data.text.length, 1000);
+});
+
+test('the SMS list is read without unread count, every few minutes', async (t) => {
+  const w = await world(t);
+  for (const key of ['sms_unread_num', 'sms_dev_unread_num']) {
+    w.router.set(key, '');
+  }
+  await later(w, 1);
+  const id = w.router.receive('+33600000009', 'No count');
+  w.router.set('sms_unread_num', '');
+  await later(w, 1);
+  assert.equal(events(w, TRIGGERS.SMS).length, 0, 'not yet');
+  await later(w, 5);
+  assert.equal(events(w, TRIGGERS.SMS).length, 1, `message ${id} seen by the periodic listing`);
+});
+
+test('a firmware that encrypts its SMS refuses the sending', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_sms: true }) });
+  const id = w.router.receive('+33600000009', 'x');
+  w.router.messages.find((m) => m.id === String(id)).content = 'U2FsdGVkX1+abc=';
+  await later(w, 1);
+  const ack = await w.fake.sceneAction('send_sms', { number: '+33600000001', message: 'x' });
+  assert.equal(ack.success, false);
+  assert.match(ack.error.en, /encrypts its SMS/);
+  assert.equal(w.router.sent.length, 0);
+});
+
+test('a transitional connection state fires nothing, a real drop does', async (t) => {
+  const w = await world(t);
+  w.router.set('ppp_status', 'ppp_connecting');
+  await later(w, 1);
+  w.router.set('ppp_status', 'ppp_connected');
+  await later(w, 1);
+  assert.equal(events(w, TRIGGERS.LOST).length, 0);
+  w.router.set('ppp_status', 'ppp_disconnecting');
+  await later(w, 1);
+  w.router.set('ppp_status', 'ppp_disconnected');
+  await later(w, 1);
+  assert.equal(events(w, TRIGGERS.LOST).length, 1);
+});

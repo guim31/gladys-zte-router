@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LOGIN_METHODS,
+  isGsm7,
   ZteClient,
   actionDigest,
   loginMethodOf,
@@ -179,4 +180,29 @@ test('SEND_SMS refused, failed or not yet confirmed', async () => {
     await pending.client.session(() => pending.client.sendSms('+33600000001', 'x')),
     'pending',
   );
+});
+
+test('result 4 (a session already open from this address): stand aside, no logout', async () => {
+  const { router, client } = setup();
+  const set = router.set_.bind(router);
+  router.set_ = (goformId, ...rest) =>
+    goformId === 'LOGIN'
+      ? { status: 200, headers: {}, body: '{"result":"4"}' }
+      : set(goformId, ...rest);
+  await assert.rejects(
+    client.session(() => client.read()),
+    (err) => err.kind === ERROR_KINDS.SESSIONS,
+  );
+  assert.equal(router.logouts, 0);
+  assert.ok(!router.calls.some((c) => c.goformId === 'LOGOUT'));
+});
+
+test('GSM 7-bit text goes out as GSM7_default, the rest as UNICODE', async () => {
+  assert.equal(isGsm7('Porte ouverte à 10h, 20€ [ok]'), true);
+  assert.equal(isGsm7('Porte ouverte 🚪'), false);
+  assert.equal(isGsm7('Ça ê'), false);
+  const { router, client } = setup();
+  await client.session(() => client.sendSms('+33600000001', 'Fuite cave'));
+  assert.equal(router.sent[0].encoding, 'GSM7_default');
+  assert.equal(router.sent[0].text, 'Fuite cave');
 });
