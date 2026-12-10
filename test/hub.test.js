@@ -339,3 +339,32 @@ test('a transitional connection state fires nothing, a real drop does', async (t
   await later(w, 1);
   assert.equal(events(w, TRIGGERS.LOST).length, 1);
 });
+
+test('no identity while the IMEI request fails on the first reading', async (t) => {
+  const router = new FakeZte({ password: PASSWORD });
+  const get = router.get.bind(router);
+  router.get = (cmd, ...rest) => {
+    if (cmd === 'imei') {
+      throw Object.assign(new Error('reset'), { code: 'ECONNRESET' });
+    }
+    return get(cmd, ...rest);
+  };
+  const w = await world(t, { device: router });
+  assert.equal(w.hub.router, null);
+  assert.deepEqual(w.fake.discoveredDevices, []);
+  router.get = get;
+  await later(w, 1);
+  assert.deepEqual(
+    w.fake.discoveredDevices.map((d) => d.external_id),
+    [ids(w.gladys).device],
+  );
+});
+
+test('an SMS with an empty body does not block the sending', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_sms: true }) });
+  const id = w.router.receive('+33600000009', 'x');
+  w.router.messages.find((m) => m.id === String(id)).content = '';
+  await later(w, 1);
+  const ack = await w.fake.sceneAction('send_sms', { number: '+33600000001', message: 'x' });
+  assert.equal(ack.success, true, JSON.stringify(ack.error));
+});

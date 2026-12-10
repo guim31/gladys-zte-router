@@ -141,7 +141,6 @@ written to the router, apart from the SMS you send.
 
 - Developed without the hardware, from the published goform answers of these routers and their
   open-source tools: some firmwares may name a value differently.
-- An SMS read in the web interface before the next reading of the integration triggers nothing.
 - Recent firmwares that encrypt the SMS bodies give the trigger an empty text, and the SMS sending is refused on them.
 - The data this month is the counter of the router, reset on the day it chooses.
 - The integration does not mark the SMS as read, and does not delete them.

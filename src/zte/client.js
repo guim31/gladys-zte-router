@@ -75,10 +75,11 @@ export const READING_KEYS = [
 // Status slot of SEND_SMS in cmd=sms_cmd_status_info: 3 sent, 2 failed.
 const SMS_CMD_SEND = '4';
 
-// The GSM 03.38 basic alphabet and its extension table: a message made only
-// of these goes out as GSM7_default (160 characters per part, not 70).
+// The GSM 03.38 basic alphabet: a message made only of these goes out as
+// GSM7_default (160 characters per part, not 70). The extension table
+// (^{}\[~]|€) is left to UNICODE: some ZTE pages convert it specially.
 const GSM7 = new Set(
-  '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~]|€',
+  '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà',
 );
 
 /** True when every character of the message is in the GSM 7-bit alphabet. */

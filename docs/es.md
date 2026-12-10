@@ -145,7 +145,6 @@ No se escribe nada en el router, aparte de los SMS que usted envía.
 
 - Desarrollada sin el equipo, a partir de las respuestas goform publicadas de estos routers y de sus
   herramientas de código abierto: algunos firmwares pueden llamar un valor de otra manera.
-- Un SMS leído en la interfaz web antes de la siguiente lectura de la integración no dispara nada.
 - Los firmwares recientes que cifran el contenido de los SMS dan un texto vacío al disparador, y el envío de SMS se rechaza en ellos.
 - Los datos del mes son el contador del router, puesto a cero el día que él elige.
 - La integración no marca los SMS como leídos ni los borra.

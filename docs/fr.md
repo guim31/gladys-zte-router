@@ -147,7 +147,6 @@ lecture. Rien n'est écrit dans le routeur, à part les SMS que vous envoyez.
 
 - Développée sans le matériel, à partir des réponses goform publiées de ces routeurs et de leurs outils
   open source : certains firmwares peuvent nommer une valeur autrement.
-- Un SMS lu dans l'interface web avant la lecture suivante de l'intégration ne déclenche rien.
 - Les firmwares récents qui chiffrent le contenu des SMS donnent un texte vide au déclencheur, et l'envoi de SMS y est refusé.
 - Les données du mois sont le compteur du routeur, remis à zéro le jour qu'il choisit.
 - L'intégration ne marque pas les SMS comme lus, et ne les supprime pas.

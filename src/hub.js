@@ -363,6 +363,14 @@ export class ZteHub {
   }
 
   async applyReading(result) {
+    if (!this.router && result.imei === undefined) {
+      // The IMEI request failed on the first reading (a router still
+      // booting): no identity yet, rather than an address id that would
+      // become a second device once the IMEI answers. Tried again next time.
+      this.problem('identity', `${this.label()}: identity not readable yet`);
+      return;
+    }
+    this.resolved('identity');
     const { reading } = result;
     const now = this.now();
     this.identify(result);
@@ -450,7 +458,7 @@ export class ZteHub {
     this.resolved('sms-list');
     this.smsListedAt = this.now();
     const messages = parseMessages(list);
-    if (messages.some((message) => message.text === null)) {
+    if (messages.some((message) => message.encrypted)) {
       this.smsEncrypted = true;
     }
     const highest = messages.reduce((max, message) => Math.max(max, message.id), 0);
@@ -698,20 +706,27 @@ export class ZteHub {
     }
     try {
       const client = this.clientFor();
-      const status = await this.exclusive(() =>
-        client.session(() => client.sendSms(number, message, { now: new Date(this.now()) })),
-      );
+      const status = await this.exclusive(async () => {
+        try {
+          return await client.session(() =>
+            client.sendSms(number, message, { now: new Date(this.now()) }),
+          );
+        } catch (err) {
+          // Inside the lock: no reading talks to the router meanwhile.
+          if (
+            err instanceof ZteError &&
+            [ERROR_KINDS.AUTH, ERROR_KINDS.LOCKED, ERROR_KINDS.SESSIONS].includes(err.kind)
+          ) {
+            await this.applyFailure(err);
+          }
+          throw err;
+        }
+      });
       // One line per user action; neither the number nor the text.
       logger.info(`${this.label()}: SMS ${status === 'sent' ? 'sent' : 'handed to the router'}`);
       return status;
     } catch (err) {
       logger.warn(`SMS sending failed: ${err.message}`);
-      if (
-        err instanceof ZteError &&
-        [ERROR_KINDS.AUTH, ERROR_KINDS.LOCKED, ERROR_KINDS.SESSIONS].includes(err.kind)
-      ) {
-        await this.applyFailure(err);
-      }
       throw new ActionFailure(
         errorMessage(err instanceof ZteError ? err.kind : ERROR_KINDS.PROTOCOL),
       );

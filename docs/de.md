@@ -146,8 +146,6 @@ Abfrage. Nichts wird in den Router geschrieben, außer den SMS, die du sendest.
 
 - Ohne die Hardware entwickelt, nach den veröffentlichten goform-Antworten dieser Router und ihren
   Open-Source-Werkzeugen: Manche Firmwares benennen einen Wert vielleicht anders.
-- Eine SMS, die vor der nächsten Abfrage der Integration in der Weboberfläche gelesen wird, löst nichts
-  aus.
 - Neuere Firmwares, die den Inhalt der SMS verschlüsseln, geben dem Auslöser einen leeren Text, und der SMS-Versand wird darauf abgelehnt.
 - Die Daten des Monats sind der Zähler des Routers, zurückgesetzt an dem Tag, den er wählt.
 - Die Integration markiert die SMS nicht als gelesen und löscht sie nicht.

@@ -247,6 +247,8 @@ export function parseMessages(list) {
       id,
       sender: text(row.number).slice(0, 40),
       text: decodeUcs2Hex(row.content),
+      // A body that is there but not UTF-16 hexadecimal: an encrypting firmware.
+      encrypted: text(row.content) !== '' && decodeUcs2Hex(row.content) === null,
       date: smsDate(row.date),
       unread: tag === '1',
     });

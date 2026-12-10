@@ -68,7 +68,6 @@ only the changes are sent to Gladys. Nothing leaves the local network.
   differently. The tests run against a faithful fake router, with a wrong
   password, a locked login, someone logged in to the web interface and a
   router that stops answering.
-- An SMS read in the web interface before the next reading triggers nothing.
 
 ## Development
 

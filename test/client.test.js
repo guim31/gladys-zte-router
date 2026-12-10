@@ -198,7 +198,8 @@ test('result 4 (a session already open from this address): stand aside, no logou
 });
 
 test('GSM 7-bit text goes out as GSM7_default, the rest as UNICODE', async () => {
-  assert.equal(isGsm7('Porte ouverte à 10h, 20€ [ok]'), true);
+  assert.equal(isGsm7('Porte ouverte à 10h, 20 $ (ok)'), true);
+  assert.equal(isGsm7('20€ [ok]'), false, 'the extension table goes as UNICODE');
   assert.equal(isGsm7('Porte ouverte 🚪'), false);
   assert.equal(isGsm7('Ça ê'), false);
   const { router, client } = setup();
