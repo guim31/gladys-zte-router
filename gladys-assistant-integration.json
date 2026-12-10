@@ -1,177 +1,505 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "ZTE 4G/5G router",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "ZTE 4G/5G routers: signal, operator, network type, data used, SMS, local only.",
+    "fr": "Routeurs 4G/5G ZTE : signal, opérateur, type de réseau, données, SMS, en local.",
+    "de": "ZTE-4G/5G-Router: Signal, Netzbetreiber, Netztyp, Datenverbrauch, SMS, lokal.",
+    "es": "Routers 4G/5G ZTE: señal, operador, tipo de red, datos consumidos, SMS, en local."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-zte-router:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-zte-router/main/cover.png",
+  "categories": ["network"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your ZTE router",
+        "fr": "Votre routeur ZTE",
+        "de": "Dein ZTE-Router",
+        "es": "Su router ZTE"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "ZTE 4G/5G routers and MiFi with the goform web interface (MC801A, MC888, MC889, MF286, MF289F, MF823, MF920…), on the local network. Developed without the hardware: feedback welcome.",
+        "fr": "Routeurs et MiFi 4G/5G ZTE à interface web goform (MC801A, MC888, MC889, MF286, MF289F, MF823, MF920…), sur le réseau local. Développée sans le matériel : vos retours sont bienvenus.",
+        "de": "ZTE-4G/5G-Router und MiFi mit goform-Weboberfläche (MC801A, MC888, MC889, MF286, MF289F, MF823, MF920…) im lokalen Netz. Ohne die Hardware entwickelt: Rückmeldungen willkommen.",
+        "es": "Routers y MiFi 4G/5G ZTE con interfaz web goform (MC801A, MC888, MC889, MF286, MF289F, MF823, MF920…), en la red local. Desarrollada sin el equipo: sus comentarios son bienvenidos."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-zte-router#readme",
+          "label": {
+            "en": "Documentation",
+            "fr": "Documentation",
+            "de": "Dokumentation",
+            "es": "Documentación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Router address",
+        "fr": "Adresse du routeur",
+        "de": "Adresse des Routers",
+        "es": "Dirección del router"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Local address of the web interface of the router, with :port if needed. Start with https:// if the router only answers in HTTPS.",
+        "fr": "Adresse locale de l'interface web du routeur, avec :port au besoin. Commencez par https:// si le routeur ne répond qu'en HTTPS.",
+        "de": "Lokale Adresse der Weboberfläche des Routers, bei Bedarf mit :Port. Beginne mit https://, wenn der Router nur über HTTPS antwortet.",
+        "es": "Dirección local de la interfaz web del router, con :puerto si hace falta. Empiece por https:// si el router solo responde en HTTPS."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.0.1",
+        "fr": "ex. 192.168.0.1",
+        "de": "z. B. 192.168.0.1",
+        "es": "p. ej. 192.168.0.1"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": ""
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "The password of the web interface of the router (often on the label under the router).",
+        "fr": "Le mot de passe de l'interface web du routeur (souvent sur l'étiquette sous le routeur).",
+        "de": "Das Passwort der Weboberfläche des Routers (oft auf dem Aufkleber unter dem Router).",
+        "es": "La contraseña de la interfaz web del router (a menudo en la etiqueta bajo el router)."
+      }
     },
     {
-      "key": "unit",
+      "key": "poll_interval",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often the router is read: a short login, a reading and a logout each time.",
+        "fr": "Fréquence de lecture du routeur : une courte connexion, une lecture et une déconnexion à chaque fois.",
+        "de": "Wie oft der Router abgefragt wird: jedes Mal eine kurze Anmeldung, eine Abfrage und eine Abmeldung.",
+        "es": "Frecuencia de lectura del router: un breve inicio de sesión, una lectura y un cierre cada vez."
+      },
+      "default": "30",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "15",
+          "label": {
+            "en": "15 seconds",
+            "fr": "15 secondes",
+            "de": "15 Sekunden",
+            "es": "15 segundos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "key": "sms_section",
+      "type": "section",
+      "label": {
+        "en": "SMS",
+        "fr": "SMS",
+        "de": "SMS",
+        "es": "SMS"
       },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "description": {
+        "en": "Received SMS trigger the \"SMS received\" scenes (sender, text, date); their text is never written in the logs. Sending is off by default.",
+        "fr": "Les SMS reçus déclenchent les scènes « SMS reçu » (expéditeur, texte, date) ; leur texte n'est jamais écrit dans les logs. L'envoi est désactivé par défaut.",
+        "de": "Empfangene SMS lösen die Szenen „SMS empfangen“ aus (Absender, Text, Datum); ihr Text wird nie protokolliert. Der Versand ist standardmäßig aus.",
+        "es": "Los SMS recibidos activan las escenas «SMS recibido» (remitente, texto, fecha); su texto nunca se escribe en los registros. El envío está desactivado por defecto."
+      }
+    },
+    {
+      "key": "allow_sms",
+      "type": "boolean",
+      "label": {
+        "en": "Allow SMS sending",
+        "fr": "Autoriser l'envoi de SMS",
+        "de": "SMS-Versand erlauben",
+        "es": "Permitir el envío de SMS"
+      },
+      "description": {
+        "en": "Off by default. On, the \"Send an SMS\" scene action may send messages from the SIM of the router (your plan may charge them).",
+        "fr": "Désactivé par défaut. Activé, l'action de scène « Envoyer un SMS » peut envoyer des messages depuis la SIM du routeur (votre forfait peut les facturer).",
+        "de": "Standardmäßig aus. Eingeschaltet kann die Szenenaktion „SMS senden“ Nachrichten von der SIM des Routers senden (dein Tarif kann sie berechnen).",
+        "es": "Desactivado por defecto. Activado, la acción de escena «Enviar un SMS» puede enviar mensajes desde la SIM del router (su tarifa puede cobrarlos)."
+      },
+      "default": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
+      "description": {
+        "en": "Language of the feature names and of the network type, set when the device is added to Gladys.",
+        "fr": "Langue des noms de fonctionnalités et du type de réseau, fixés quand l'appareil est ajouté à Gladys.",
+        "de": "Sprache der Funktionsnamen und des Netztyps, festgelegt, wenn das Gerät zu Gladys hinzugefügt wird.",
+        "es": "Idioma de los nombres de funciones y del tipo de red, fijados cuando se añade el dispositivo a Gladys."
+      },
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "English",
+            "de": "English",
+            "es": "English"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "Français",
+            "fr": "Français",
+            "de": "Français",
+            "es": "Français"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "Deutsch",
+            "fr": "Deutsch",
+            "de": "Deutsch",
+            "es": "Deutsch"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Español",
+            "fr": "Español",
+            "de": "Español",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "sms_received",
+      "label": {
+        "en": "SMS received",
+        "fr": "SMS reçu",
+        "de": "SMS empfangen",
+        "es": "SMS recibido"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The router received an SMS. Leave the sender empty for any number.",
+        "fr": "Le routeur a reçu un SMS. Laissez l'expéditeur vide pour tout numéro.",
+        "de": "Der Router hat eine SMS empfangen. Lass den Absender leer für jede Nummer.",
+        "es": "El router ha recibido un SMS. Deje el remitente vacío para cualquier número."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "sender",
+          "type": "string",
+          "label": {
+            "en": "Sender (optional)",
+            "fr": "Expéditeur (facultatif)",
+            "de": "Absender (optional)",
+            "es": "Remitente (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. +33612345678",
+            "fr": "ex. +33612345678",
+            "de": "z. B. +4915112345678",
+            "es": "p. ej. +34612345678"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "sender",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Sender",
+            "fr": "Expéditeur",
+            "de": "Absender",
+            "es": "Remitente"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Text",
+            "fr": "Texte",
+            "de": "Text",
+            "es": "Texto"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date",
+            "fr": "Date",
+            "de": "Datum",
+            "es": "Fecha"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "Mobile data lost",
+        "fr": "Données mobiles perdues",
+        "de": "Mobile Daten verloren",
+        "es": "Datos móviles perdidos"
+      },
+      "description": {
+        "en": "The data connection of the router drops.",
+        "fr": "La connexion de données du routeur tombe.",
+        "de": "Die Datenverbindung des Routers bricht ab.",
+        "es": "La conexión de datos del router se cae."
+      },
+      "variables": [
+        {
+          "key": "network_type",
+          "type": "string",
+          "label": {
+            "en": "Last network type",
+            "fr": "Dernier type de réseau",
+            "de": "Letzter Netztyp",
+            "es": "Último tipo de red"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_restored",
+      "label": {
+        "en": "Mobile data restored",
+        "fr": "Données mobiles rétablies",
+        "de": "Mobile Daten wieder da",
+        "es": "Datos móviles restablecidos"
+      },
+      "description": {
+        "en": "The data connection of the router is back, with the length of the outage.",
+        "fr": "La connexion de données du routeur revient, avec la durée de la coupure.",
+        "de": "Die Datenverbindung des Routers ist wieder da, mit der Dauer des Ausfalls.",
+        "es": "La conexión de datos del router vuelve, con la duración del corte."
+      },
+      "variables": [
+        {
+          "key": "network_type",
+          "type": "string",
+          "label": {
+            "en": "Network type",
+            "fr": "Type de réseau",
+            "de": "Netztyp",
+            "es": "Tipo de red"
+          }
+        },
+        {
+          "key": "down_minutes",
+          "type": "number",
+          "label": {
+            "en": "Outage length (minutes)",
+            "fr": "Durée de la coupure (minutes)",
+            "de": "Dauer des Ausfalls (Minuten)",
+            "es": "Duración del corte (minutos)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "send_sms",
+      "label": {
+        "en": "Send an SMS",
+        "fr": "Envoyer un SMS",
+        "de": "SMS senden",
+        "es": "Enviar un SMS"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Sends an SMS from the SIM of the router. Needs \"Allow SMS sending\".",
+        "fr": "Envoie un SMS depuis la SIM du routeur. Nécessite « Autoriser l'envoi de SMS ».",
+        "de": "Sendet eine SMS von der SIM des Routers. Braucht „SMS-Versand erlauben“.",
+        "es": "Envía un SMS desde la SIM del router. Requiere «Permitir el envío de SMS»."
+      },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "number",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Phone number",
+            "fr": "Numéro de téléphone",
+            "de": "Telefonnummer",
+            "es": "Número de teléfono"
+          },
+          "placeholder": {
+            "en": "e.g. +33612345678",
+            "fr": "ex. +33612345678",
+            "de": "z. B. +4915112345678",
+            "es": "p. ej. +34612345678"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Nachricht",
+            "es": "Mensaje"
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status (sent or pending)",
+            "fr": "Statut (sent ou pending)",
+            "de": "Status (sent oder pending)",
+            "es": "Estado (sent o pending)"
+          }
         }
-      ]
+      ],
+      "timeout_seconds": 60
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "router",
+      "label": {
+        "en": "ZTE router",
+        "fr": "Routeur ZTE",
+        "de": "ZTE-Router",
+        "es": "Router ZTE"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Signal, data this month, unread SMS, mobile data, network and operator.",
+        "fr": "Signal, données du mois, SMS non lus, données mobiles, réseau et opérateur.",
+        "de": "Signal, Daten des Monats, ungelesene SMS, mobile Daten, Netz und Betreiber.",
+        "es": "Señal, datos del mes, SMS no leídos, datos móviles, red y operador."
+      },
+      "icon": "radio",
+      "settings": [
+        {
+          "key": "show_signal",
+          "type": "boolean",
+          "label": {
+            "en": "Show the signal",
+            "fr": "Afficher le signal",
+            "de": "Signal anzeigen",
+            "es": "Mostrar la señal"
+          },
+          "default": true
+        },
+        {
+          "key": "show_data",
+          "type": "boolean",
+          "label": {
+            "en": "Show the data this month",
+            "fr": "Afficher les données du mois",
+            "de": "Daten des Monats anzeigen",
+            "es": "Mostrar los datos del mes"
+          },
+          "default": true
+        },
+        {
+          "key": "show_sms",
+          "type": "boolean",
+          "label": {
+            "en": "Show the unread SMS",
+            "fr": "Afficher les SMS non lus",
+            "de": "Ungelesene SMS anzeigen",
+            "es": "Mostrar los SMS no leídos"
+          },
+          "default": true
+        },
+        {
+          "key": "show_network",
+          "type": "boolean",
+          "label": {
+            "en": "Show network and operator",
+            "fr": "Afficher réseau et opérateur",
+            "de": "Netz und Betreiber anzeigen",
+            "es": "Mostrar red y operador"
+          },
+          "default": true
+        }
+      ]
     }
   ]
 }

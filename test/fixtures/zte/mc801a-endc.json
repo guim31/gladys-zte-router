@@ -1,0 +1,72 @@
+{
+  "_source": "Shape of the goform answers of a ZTE MC801A (HyperBox 5G) as published by open-source tools (python-zte-mc801a, ZTE-MC-Home-assistant); values invented, identifiers anonymized.",
+  "login": "sha256-ld",
+  "versions": {
+    "model_name": "",
+    "hardware_version": "MC801A_V1.0",
+    "wa_inner_version": "BD_MC801AV1.0.0B12",
+    "cr_version": "CR_MC801AV1.0.0B12"
+  },
+  "imei": "868000000000001",
+  "values": {
+    "network_type": "ENDC",
+    "network_provider": "Orange F",
+    "network_provider_fullname": "Orange F",
+    "spn_name_data": "004F00720061006E00670065",
+    "wan_lte_ca": "ca_activated",
+    "ppp_status": "ppp_connected",
+    "wan_connect_status": "pdp_connected",
+    "signalbar": "4",
+    "lte_rsrp": "-95",
+    "lte_rsrq": "-11",
+    "lte_snr": "9.0",
+    "sinr": "",
+    "Z5g_rsrp": "-88",
+    "Z5g_rsrq": "-11",
+    "Z5g_SINR": "14.5",
+    "Z5g_snr": "",
+    "monthly_rx_bytes": "52345678901",
+    "monthly_tx_bytes": "3456789012",
+    "flux_monthly_rx_bytes": "",
+    "flux_monthly_tx_bytes": "",
+    "sms_unread_num": "1"
+  },
+  "messages": [
+    {
+      "id": "12",
+      "number": "+33600000002",
+      "content": "0056006F00740072006500200063006F006400650020003A0020003400380032003900310033",
+      "tag": "1",
+      "date": "26,12,01,08,15,02,+4",
+      "draft_group_id": "",
+      "received_all_concat_sms": "1",
+      "concat_sms_total": "0",
+      "concat_sms_received": "0",
+      "sms_class": "4"
+    },
+    {
+      "id": "11",
+      "number": "+33600000003",
+      "content": "0042006F006E006A006F007500720020D83DDC4B002000E9007400E9",
+      "tag": "0",
+      "date": "26,11,30,19,02,44,+4",
+      "draft_group_id": "",
+      "received_all_concat_sms": "1",
+      "concat_sms_total": "0",
+      "concat_sms_received": "0",
+      "sms_class": "4"
+    },
+    {
+      "id": "10",
+      "number": "+33600000004",
+      "content": "0045006E0076006F007900E9002000640065007000750069007300200047006C0061006400790073",
+      "tag": "2",
+      "date": "26,11,29,10,00,00,+4",
+      "draft_group_id": "",
+      "received_all_concat_sms": "1",
+      "concat_sms_total": "0",
+      "concat_sms_received": "0",
+      "sms_class": "4"
+    }
+  ]
+}

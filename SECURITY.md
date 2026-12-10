@@ -30,6 +30,17 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing in `/data`. The address and the password of
+the router are kept by Gladys in the integration configuration; the password
+never appears in the logs, nor its hashes, the login and write nonces (`LD`,
+`RD`) or the `AD` digest, nor the phone numbers and texts of the SMS. On the
+SHA-256 firmwares the password travels as a hash salted with a one-time
+nonce; on the oldest firmwares the router's own page sends it in Base64,
+and so does the integration. The integration only talks to the router, on the
+local network (HTTP, or HTTPS without certificate check, as the router's
+certificate is self-signed). It writes nothing to the router but the SMS a
+scene sends, and only when "Allow SMS sending" is ticked.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the firmware of the ZTE routers.
